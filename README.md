@@ -1,6 +1,6 @@
 # M3 Expressive — Pebble Time 2 (emery) watchface
 
-A Material 3 "alarm card" watchface: huge condensed hour digits, smaller
+A Material 3 "alarm card" watchface (Thanks to Sam Beckman for the design): huge condensed hour digits, smaller
 minutes, AM/PM (hidden in 24h mode, following the watch's system setting),
 a Monday-first weekday word with today underlined, and a pill at the bottom
 right showing the next sunrise/sunset, today's steps or the weather.
@@ -68,6 +68,7 @@ on the watch and fall back to black/white text below 4.5:1.
 ## Credits
 
 - Antonio font, SIL Open Font License 1.1 (`resources/fonts/OFL.txt`).
+- Sam Beckman (https://www.youtube.com/watch?v=BZy7DKrNbDU)
 
 ## Appstore
 
