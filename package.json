@@ -1,0 +1,208 @@
+{
+  "name": "m3-expressive",
+  "author": "gerjan",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "@rebble/clay": "^1.1.0"
+  },
+  "pebble": {
+    "displayName": "M3 Expressive",
+    "uuid": "83e2b318-faf6-4f5d-935f-501ac3a38622",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "To show sunrise, sunset and the weather where you are",
+        "required": false
+      },
+      {
+        "name": "Health",
+        "reason": "To show today's step count",
+        "required": false
+      }
+    ],
+    "messageKeys": [
+      "THEME",
+      "DARK",
+      "SEED",
+      "INFO",
+      "REQUEST",
+      "JS_READY",
+      "TEMP",
+      "WX_CODE",
+      "SUN0",
+      "SUN1",
+      "SUN2",
+      "SUN3",
+      "SUN_KINDS"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_0",
+          "file": "images/hour_0.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_1",
+          "file": "images/hour_1.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_2",
+          "file": "images/hour_2.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_3",
+          "file": "images/hour_3.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_4",
+          "file": "images/hour_4.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_5",
+          "file": "images/hour_5.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_6",
+          "file": "images/hour_6.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_7",
+          "file": "images/hour_7.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_8",
+          "file": "images/hour_8.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_HOUR_9",
+          "file": "images/hour_9.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_0",
+          "file": "images/min_0.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_1",
+          "file": "images/min_1.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_2",
+          "file": "images/min_2.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_3",
+          "file": "images/min_3.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_4",
+          "file": "images/min_4.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_5",
+          "file": "images/min_5.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_6",
+          "file": "images/min_6.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_7",
+          "file": "images/min_7.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_8",
+          "file": "images/min_8.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_MIN_9",
+          "file": "images/min_9.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_LABEL_AM",
+          "file": "images/label_am.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_LABEL_PM",
+          "file": "images/label_pm.png",
+          "memoryFormat": "SmallestPalette"
+        },
+        {
+          "type": "font",
+          "name": "FONT_ANTONIO_BOLD_26",
+          "file": "fonts/Antonio-700.ttf",
+          "characterRegex": "[MTWFS]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_ANTONIO_BOLD_18",
+          "file": "fonts/Antonio-700.ttf",
+          "characterRegex": "[0-9:.,k°\\-]"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMG_PILL",
+          "file": "images/pill.png",
+          "memoryFormat": "SmallestPalette"
+        }
+      ]
+    }
+  }
+}
