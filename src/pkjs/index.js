@@ -15,9 +15,19 @@ function customClay() {
   });
 }
 
-var clay = new Clay(clayConfig, customClay, { autoHandleEvents: false });
+var clay = new Clay(clayConfig.build('en'), customClay, { autoHandleEvents: false });
+
+// The settings page follows the watch's language (the same one the watch
+// uses for the weekday letters), falling back to the phone's, then English.
+function watchLanguage() {
+  var info = null;
+  try { info = Pebble.getActiveWatchInfo && Pebble.getActiveWatchInfo(); } catch (e) { /* older app */ }
+  return (info && info.language) ||
+    (typeof navigator !== 'undefined' && navigator.language) || 'en';
+}
 
 Pebble.addEventListener('showConfiguration', function() {
+  clay.config = clayConfig.build(watchLanguage());  // only the texts differ
   Pebble.openURL(clay.generateUrl());
 });
 

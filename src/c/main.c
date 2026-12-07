@@ -5,7 +5,9 @@
 // - Digit bitmaps are loaded only when that digit changes (max 4 small loads
 //   per minute, usually 1), and recoloured in place: no per-frame work.
 // - The phone is only contacted when data is actually stale for the selected
-//   info mode, at the user-chosen weather interval, with a retry throttle.
+//   info mode, with a retry throttle.
+// - The watch language is read once at start-up and re-checked only when the
+//   day changes; drawing just indexes a 7-letter string.
 // - No seconds, no animation timers, no accelerometer, no health event
 //   subscription (steps are read once per minute only in "steps" mode).
 
@@ -31,6 +33,7 @@
 #define AMPM_Y (DIGIT_Y + HOUR_H - AMPM_H)
 #define DAYS_X 16
 #define DAYS_TRACK 1
+#define DAYS_PILL_GAP 10  // keeps ~11 px of air before the pill, as in English
 #define DAYS_Y 177
 #define DAYS_H 32
 #define UNDERLINE_Y 204
@@ -296,6 +299,65 @@ static void prv_check_data(bool force) {
   }
 }
 
+// --------------------------------------------------------------- language --
+// Weekday initials (Monday first) and decimal mark per watch language.
+// Antonio covers A-Z only in the weekday font, so every set is plain ASCII.
+typedef struct { char code[3]; char days[8]; char dec; } Lang;
+static const Lang LANGS[] = {
+  {"nl", "MDWDVZZ", ','},  // maandag dinsdag woensdag donderdag vrijdag zaterdag zondag
+  {"de", "MDMDFSS", ','},  // Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag
+  {"fr", "LMMJVSD", ','},  // lundi mardi mercredi jeudi vendredi samedi dimanche
+  {"es", "LMXJVSD", ','},  // lunes martes miércoles jueves viernes sábado domingo
+  {"it", "LMMGVSD", ','},  // lunedì martedì mercoledì giovedì venerdì sabato domenica
+  {"pt", "STQQSSD", ','},  // segunda terça quarta quinta sexta sábado domingo
+  {"sv", "MTOTFLS", ','},  // måndag tisdag onsdag torsdag fredag lördag söndag
+  {"da", "MTOTFLS", ','},  // mandag tirsdag onsdag torsdag fredag lørdag søndag
+  {"nb", "MTOTFLS", ','},  // Norwegian (Bokmål / Nynorsk / generic)
+  {"nn", "MTOTFLS", ','},
+  {"no", "MTOTFLS", ','},
+  {"fi", "MTKTPLS", ','},  // maanantai tiistai keskiviikko torstai perjantai lauantai sunnuntai
+};
+static const Lang LANG_EN = {"en", "MTWTFSS", '.'};
+static const Lang *s_lang = &LANG_EN;
+// Weekday row layout, measured once per language (not per frame).
+static int8_t s_day_w[7];
+static int16_t s_days_x0 = DAYS_X;
+static int8_t s_days_track = DAYS_TRACK;
+static bool s_days_dirty = true;
+
+static void prv_apply_locale(void) {
+  const char *loc = i18n_get_system_locale();  // e.g. "nl_NL"
+  const Lang *lang = &LANG_EN;
+  for (size_t i = 0; loc && i < ARRAY_LENGTH(LANGS); i++) {
+    if (strncmp(loc, LANGS[i].code, 2) == 0) { lang = &LANGS[i]; break; }
+  }
+  if (lang != s_lang) { s_lang = lang; s_days_dirty = true; }
+}
+
+// Fit the row between the left edge and the pill: keep it aligned with the
+// hour digits when it fits, otherwise start further left, then close up.
+static void prv_layout_days(void) {
+  int total = 0;
+  for (int i = 0; i < 7; i++) {
+    char day[2] = { s_lang->days[i], 0 };
+    s_day_w[i] = graphics_text_layout_get_content_size(day, s_font_days,
+        GRect(0, 0, 40, DAYS_H), GTextOverflowModeFill, GTextAlignmentLeft).w;
+    total += s_day_w[i];
+  }
+  const int right = PILL_X - DAYS_PILL_GAP;
+  s_days_track = DAYS_TRACK;
+  s_days_x0 = DAYS_X;
+  if (s_days_x0 + total + 6 * s_days_track > right) {
+    s_days_x0 = right - total - 6 * s_days_track;
+    if (s_days_x0 < EDGE_PAD) {
+      s_days_x0 = EDGE_PAD;
+      // Eat a little of the gap before closing up the letters.
+      if (s_days_x0 + total + 6 * s_days_track > right + 4) s_days_track = 0;
+    }
+  }
+  s_days_dirty = false;
+}
+
 // ----------------------------------------------------------------- update --
 static void prv_format_clock(char *buf, size_t n, time_t t) {
   struct tm *lt = localtime(&t);
@@ -323,7 +385,7 @@ static void prv_update_info(void) {
       if (m & HealthServiceAccessibilityMaskAvailable) {
         int steps = (int)health_service_sum_today(HealthMetricStepCount);
         if (steps >= 10000) {
-          snprintf(s_info_text, sizeof(s_info_text), "%d.%dk", steps / 1000, (steps % 1000) / 100);
+          snprintf(s_info_text, sizeof(s_info_text), "%d%c%dk", steps / 1000, s_lang->dec, (steps % 1000) / 100);
         } else {
           snprintf(s_info_text, sizeof(s_info_text), "%d", steps);
         }
@@ -486,21 +548,21 @@ static void prv_canvas_update(Layer *layer, GContext *ctx) {
   if (compact) return;
 
   // Weekdays, Monday first; today underlined
-  static const char *days[7] = {"M", "T", "W", "T", "F", "S", "S"};
   int today = (s_now.tm_wday + 6) % 7;
   graphics_context_set_text_color(ctx, s_theme.on_container);
   graphics_context_set_fill_color(ctx, s_theme.on_container);
   // Proportional spacing like a set word ("MTWTFSS"), 1px tracking.
-  int x = DAYS_X;
+  if (s_days_dirty) prv_layout_days();
+  int x = s_days_x0;
   for (int i = 0; i < 7; i++) {
-    GSize sz = graphics_text_layout_get_content_size(days[i], s_font_days,
-        GRect(0, 0, 40, DAYS_H), GTextOverflowModeFill, GTextAlignmentLeft);
-    graphics_draw_text(ctx, days[i], s_font_days, GRect(x, DAYS_Y, sz.w + 2, DAYS_H),
+    char day[2] = { s_lang->days[i], 0 };
+    GSize sz = GSize(s_day_w[i], DAYS_H);
+    graphics_draw_text(ctx, day, s_font_days, GRect(x, DAYS_Y, sz.w + 2, DAYS_H),
                        GTextOverflowModeFill, GTextAlignmentLeft, NULL);
     if (i == today) {
       graphics_fill_rect(ctx, GRect(x, UNDERLINE_Y, sz.w, 2), 0, GCornerNone);
     }
-    x += sz.w + DAYS_TRACK;
+    x += sz.w + s_days_track;
   }
 
   // Info pill (replaces the alarm toggle): primary track, onPrimary content
@@ -518,6 +580,8 @@ static void prv_canvas_update(Layer *layer, GContext *ctx) {
 
 // ---------------------------------------------------------------- events --
 static void prv_tick(struct tm *t, TimeUnits changed) {
+  // Cheap once-a-day check in case the watch language was changed.
+  if (changed & DAY_UNIT) prv_apply_locale();
   prv_update_time(t);
   layer_mark_dirty(s_canvas);
   prv_check_data(false);
@@ -609,6 +673,7 @@ static void prv_window_unload(Window *w) {
 }
 
 static void prv_init(void) {
+  prv_apply_locale();
   prv_load();
   s_window = window_create();
   window_set_window_handlers(s_window, (WindowHandlers){

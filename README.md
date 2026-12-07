@@ -27,6 +27,24 @@ Weather comes from the Pebble app's built-in weather source
 weather location and units. It is pushed on change, so there is no API key,
 no polling and no update interval.
 
+## Languages
+
+The face follows the watch's language automatically; there is no setting.
+English, Dutch, German, French, Spanish, Italian, Portuguese, Swedish,
+Danish, Norwegian and Finnish are supported; other languages use English.
+
+- Weekday letters, Monday first: `MTWTFSS` (en), `MDWDVZZ` (nl), `MDMDFSS`
+  (de), `LMMJVSD` (fr), `LMXJVSD` (es), `LMMGVSD` (it), `STQQSSD` (pt),
+  `MTOTFLS` (sv, da, no), `MTKTPLS` (fi). Rows that are wider than the space
+  before the pill start further left, and only then close up.
+- Decimal mark in the step count: `12.3k` in English, `12,3k` elsewhere.
+- The settings page is translated too, using the watch's language as the
+  phone reports it (`Pebble.getActiveWatchInfo().language`).
+
+Battery: the watch reads its locale once at start-up and re-checks it only
+when the day changes; the weekday row is measured once per language and
+cached, so per-minute drawing does no extra work.
+
 ## Colour roles (Pebble 64-colour palette)
 
 | Theme  | Light container / text / pill | Dark container / text / pill |
@@ -65,10 +83,16 @@ on the watch and fall back to black/white text below 4.5:1.
 - Steps are read once per minute, and only in steps mode. No health event
   subscription, no accelerometer, no timers.
 
+## Licence
+
+The code, images and store art are released under the MIT License (see
+`LICENSE`): anyone may use, change and share them, also commercially.
+
 ## Credits
 
-- Antonio font, SIL Open Font License 1.1 (`resources/fonts/OFL.txt`).
-- Sam Beckman (https://www.youtube.com/watch?v=BZy7DKrNbDU)
+- Design: Sam Beckman (https://www.youtube.com/watch?v=BZy7DKrNbDU)
+- Antonio font, SIL Open Font License 1.1 (`resources/fonts/OFL.txt`). The
+  font files keep their own licence.
 
 ## Appstore
 

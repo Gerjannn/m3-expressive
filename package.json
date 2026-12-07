@@ -1,6 +1,7 @@
 {
   "name": "m3-expressive",
   "author": "gerjan",
+  "license": "MIT",
   "version": "1.0.0",
   "keywords": [
     "pebble-app"
@@ -188,7 +189,7 @@
           "type": "font",
           "name": "FONT_ANTONIO_BOLD_26",
           "file": "fonts/Antonio-700.ttf",
-          "characterRegex": "[MTWFS]"
+          "characterRegex": "[A-Z]"
         },
         {
           "type": "font",

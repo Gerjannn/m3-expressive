@@ -43,6 +43,7 @@ FEATURES
 • Custom theme: pick one seed colour and M3 Expressive derives the card, text and pill tones for you
 • Readable in every theme: all preset colour pairs exceed a 7:1 contrast ratio, and custom colours are checked automatically
 • Adapts to Timeline Quick View: the time moves up so it is never covered
+• Speaks your language: weekday letters and settings follow your watch's language (English, Dutch, German, French, Spanish, Italian, Portuguese, Swedish, Danish, Norwegian, Finnish)
 • Settings apply instantly and are remembered on the watch
 
 BATTERY FRIENDLY
