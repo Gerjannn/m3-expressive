@@ -8,7 +8,7 @@ Everything needed for the submission. Upload in the Developer Dashboard
 | App name | M3 Expressive |
 | Type | Watchface (listed under Faces automatically) |
 | Platform | emery (Pebble Time 2) |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | UUID | 83e2b318-faf6-4f5d-935f-501ac3a38622 |
 | .pbw | `build/m3-expressive.pbw` (690 KB, limit 4.4 MB) |
 
@@ -52,6 +52,12 @@ BATTERY FRIENDLY
 • Weather and sun times are pushed by the Pebble app only when they change, so there is no polling
 
 Made for Pebble Time 2. Digits set in Antonio (SIL Open Font License).
+```
+
+## Release notes (1.0.1)
+
+```
+Speaks your language: weekday letters, the step count and the settings page follow your watch's language (English, Dutch, German, French, Spanish, Italian, Portuguese, Swedish, Danish, Norwegian, Finnish). Sunrise and sunset now come from the Pebble app's weather location.
 ```
 
 ## Release notes (1.0.0)
