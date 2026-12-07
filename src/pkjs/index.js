@@ -39,7 +39,10 @@ Pebble.addEventListener('webviewclosed', function(e) {
     THEME: parseInt(val('THEME'), 10) || 0,
     DARK: val('DARK') ? 1 : 0,
     SEED: Number(val('SEED')) || 0x00AA00,
-    INFO: parseInt(val('INFO'), 10) || 0
+    INFO: parseInt(val('INFO'), 10) || 0,
+    // on by default: only an explicit "off" turns them off
+    GREY_OFFLINE: val('GREY_OFFLINE') === false ? 0 : 1,
+    QUIET_ICON: val('QUIET_ICON') === false ? 0 : 1
   };
   send(msg);
   setInfo(msg.INFO);

@@ -2,7 +2,7 @@
   "name": "m3-expressive",
   "author": "gerjan",
   "license": "MIT",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "keywords": [
     "pebble-app"
   ],
@@ -49,7 +49,9 @@
       "SUN1",
       "SUN2",
       "SUN3",
-      "SUN_KINDS"
+      "SUN_KINDS",
+      "GREY_OFFLINE",
+      "QUIET_ICON"
     ],
     "resources": {
       "media": [

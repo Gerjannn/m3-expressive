@@ -8,6 +8,8 @@
 //   info mode, with a retry throttle.
 // - The watch language is read once at start-up and re-checked only when the
 //   day changes; drawing just indexes a 7-letter string.
+// - Phone connection changes arrive as events (no polling); Quiet Time is
+//   read once per minute in the tick that redraws anyway.
 // - No seconds, no animation timers, no accelerometer, no health event
 //   subscription (steps are read once per minute only in "steps" mode).
 
@@ -50,7 +52,7 @@
 #define SETTINGS_KEY 1
 #define DATA_KEY 3       // 2 held sun times from the old phone-side calculation
 #define OLD_DATA_KEY 2
-#define SETTINGS_VERSION 2
+#define SETTINGS_VERSION 3  // 3 added grey_offline + quiet_icon (appended)
 
 enum { INFO_SUN = 0, INFO_STEPS = 1, INFO_WEATHER = 2 };
 enum { THEME_GREEN, THEME_BLUE, THEME_PURPLE, THEME_TEAL, THEME_RED, THEME_ORANGE,
@@ -65,6 +67,9 @@ typedef struct {
   bool dark;
   uint8_t seed;          // GColor8 argb of the custom seed colour
   uint8_t info;
+  // --- version 3 ---
+  bool grey_offline;     // greyscale while the phone is disconnected
+  bool quiet_icon;       // moon in the top left while Quiet Time is on
 } Settings;
 
 typedef struct {
@@ -99,6 +104,15 @@ static const uint32_t THEMES[THEME_CUSTOM][2][4] = {
 };
 
 static Theme s_theme;
+static bool s_connected = true;  // phone app reachable over Bluetooth
+static bool s_quiet;             // Quiet Time active
+
+// Neutral roles used while disconnected; same contrast rules as the themes
+// (light 9.0:1 and 7.5:1, dark 9.0:1).
+static const uint32_t GREYS[2][4] = {
+  {0xAAAAAA, 0x000000, 0x555555, 0xFFFFFF},
+  {0x000000, 0xAAAAAA, 0xAAAAAA, 0x000000},
+};
 
 // ------------------------------------------------------------------ state --
 static Window *s_window;
@@ -155,6 +169,11 @@ static GColor prv_map(GColor c, const uint8_t m[4]) {
 }
 
 static void prv_compute_theme(void) {
+  if (!s_connected && s_settings.grey_offline) {
+    const uint32_t *t = GREYS[s_settings.dark ? 1 : 0];
+    s_theme = (Theme){GColorFromHEX(t[0]), GColorFromHEX(t[1]), GColorFromHEX(t[2]), GColorFromHEX(t[3])};
+    return;
+  }
   if (s_settings.theme < THEME_CUSTOM) {
     const uint32_t *t = THEMES[s_settings.theme][s_settings.dark ? 1 : 0];
     s_theme = (Theme){GColorFromHEX(t[0]), GColorFromHEX(t[1]), GColorFromHEX(t[2]), GColorFromHEX(t[3])};
@@ -249,15 +268,21 @@ static void prv_default_settings(void) {
   s_settings = (Settings){
     .version = SETTINGS_VERSION, .theme = THEME_GREEN, .dark = false,
     .seed = GColorIslamicGreenARGB8, .info = INFO_SUN,
+    .grey_offline = true, .quiet_icon = true,
   };
 }
 
 static void prv_load(void) {
   prv_default_settings();
   if (persist_exists(SETTINGS_KEY)) {
-    Settings tmp;
-    if (persist_read_data(SETTINGS_KEY, &tmp, sizeof(tmp)) == (int)sizeof(tmp) &&
-        tmp.version == SETTINGS_VERSION) {
+    // Newer fields are appended, so an older record fills the start of the
+    // struct and the new fields keep their defaults.
+    Settings tmp = s_settings;
+    int n = persist_read_data(SETTINGS_KEY, &tmp, sizeof(tmp));
+    if (tmp.version == SETTINGS_VERSION && n == (int)sizeof(tmp)) {
+      s_settings = tmp;
+    } else if (tmp.version == 2 && n >= (int)offsetof(Settings, grey_offline)) {
+      tmp.version = SETTINGS_VERSION;
       s_settings = tmp;
     }
   }
@@ -518,6 +543,17 @@ static void prv_draw_icon(GContext *ctx, int x, int y) {
   }
 }
 
+// Quiet Time: a small crescent moon in the top left, above the hours.
+#define QUIET_X 22
+#define QUIET_Y 9
+static void prv_draw_quiet(GContext *ctx, int dy) {
+  GPoint c = GPoint(QUIET_X, QUIET_Y + dy);
+  graphics_context_set_fill_color(ctx, s_theme.on_container);
+  graphics_fill_circle(ctx, c, 5);
+  graphics_context_set_fill_color(ctx, s_theme.container);
+  graphics_fill_circle(ctx, GPoint(c.x + 3, c.y - 2), 4);
+}
+
 static void prv_canvas_update(Layer *layer, GContext *ctx) {
   GRect b = layer_get_bounds(layer);
   // Timeline Quick View covers the bottom of the screen: lift the digits
@@ -537,6 +573,9 @@ static void prv_canvas_update(Layer *layer, GContext *ctx) {
   // Full-bleed card: the whole screen is the primaryContainer surface.
   graphics_context_set_fill_color(ctx, s_theme.container);
   graphics_fill_rect(ctx, b, 0, GCornerNone);
+
+  // Quiet Time icon; skipped when Quick View has pushed the digits up to it
+  if (s_quiet && s_settings.quiet_icon && dy == 0) prv_draw_quiet(ctx, 0);
 
   // Digits
   prv_draw_slot(ctx, &s_hour[0], GRect(HOUR_X, DIGIT_Y + dy, HOUR_W, HOUR_H));
@@ -582,6 +621,7 @@ static void prv_canvas_update(Layer *layer, GContext *ctx) {
 static void prv_tick(struct tm *t, TimeUnits changed) {
   // Cheap once-a-day check in case the watch language was changed.
   if (changed & DAY_UNIT) prv_apply_locale();
+  s_quiet = quiet_time_is_active();
   prv_update_time(t);
   layer_mark_dirty(s_canvas);
   prv_check_data(false);
@@ -606,6 +646,8 @@ static void prv_inbox(DictionaryIterator *it, void *ctx) {
     s_settings.seed = GColorFromHEX(t->value->int32).argb; settings = true;
   }
   if ((t = dict_find(it, MESSAGE_KEY_INFO))) { s_settings.info = t->value->int32 % 3; settings = true; }
+  if ((t = dict_find(it, MESSAGE_KEY_GREY_OFFLINE))) { s_settings.grey_offline = t->value->int32 != 0; settings = true; }
+  if ((t = dict_find(it, MESSAGE_KEY_QUIET_ICON))) { s_settings.quiet_icon = t->value->int32 != 0; settings = true; }
 
   if ((t = dict_find(it, MESSAGE_KEY_TEMP))) {
     s_data.temp_c = t->value->int32;
@@ -635,6 +677,13 @@ static void prv_inbox(DictionaryIterator *it, void *ctx) {
   if (settings || ready) prv_check_data(true);
 }
 
+// Event from the system when the phone connects or disconnects.
+static void prv_connection(bool connected) {
+  if (connected == s_connected) return;
+  s_connected = connected;
+  if (s_settings.grey_offline) prv_apply();
+}
+
 // ---------------------------------------------------------------- window --
 static void prv_unobstructed_change(AnimationProgress progress, void *ctx) {
   layer_mark_dirty(s_canvas);  // only while Quick View slides in/out
@@ -659,6 +708,7 @@ static void prv_window_load(Window *w) {
   prv_compute_theme();
   // The pill is loaded once and only re-tinted on theme changes.
   prv_slot_load(&s_pill, RESOURCE_ID_IMG_PILL, 0);
+  s_quiet = quiet_time_is_active();
   time_t now = time(NULL);
   prv_update_time(localtime(&now));
 }
@@ -675,6 +725,7 @@ static void prv_window_unload(Window *w) {
 static void prv_init(void) {
   prv_apply_locale();
   prv_load();
+  s_connected = connection_service_peek_pebble_app_connection();
   s_window = window_create();
   window_set_window_handlers(s_window, (WindowHandlers){
     .load = prv_window_load, .unload = prv_window_unload,
@@ -683,6 +734,7 @@ static void prv_init(void) {
 
   tick_timer_service_subscribe(MINUTE_UNIT, prv_tick);
   unobstructed_area_service_subscribe((UnobstructedAreaHandlers){ .change = prv_unobstructed_change }, NULL);
+  connection_service_subscribe((ConnectionHandlers){ .pebble_app_connection_handler = prv_connection });
 
   app_message_register_inbox_received(prv_inbox);
   app_message_open(256, 32);
@@ -691,6 +743,7 @@ static void prv_init(void) {
 static void prv_deinit(void) {
   tick_timer_service_unsubscribe();
   unobstructed_area_service_unsubscribe();
+  connection_service_unsubscribe();
   app_message_deregister_callbacks();
   window_destroy(s_window);
 }

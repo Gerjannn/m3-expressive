@@ -21,6 +21,9 @@ pebble emu-app-config             # open the Clay settings page
 - Theme: Green (default), Blue, Purple, Teal, Red/Rose, Orange, Custom seed
 - Dark mode
 - Bottom-right: next sunrise/sunset (default), steps, weather
+- Greyscale when disconnected (on by default): neutral greys while the phone
+  is out of reach, back to colour when it reconnects
+- Quiet Time icon (on by default): a small crescent moon in the top left
 
 Weather comes from the Pebble app's built-in weather source
 (`Pebble.subscribeToSource`, `weather/location`): the user's provider, first
@@ -78,6 +81,11 @@ on the watch and fall back to black/white text below 4.5:1.
   update whenever the Pebble app refreshes it. pkjs subscribes only in sun or
   weather mode and forwards data only when it actually changed; the watch keeps
   the next four sun events, so it rarely needs to ask.
+- Phone connection changes arrive as system events (no polling). The
+  firmware reports a disconnect after a short grace period, so brief dropouts
+  don't make the face flicker.
+- Quiet Time is read once per minute inside the tick that redraws anyway (the
+  SDK has no Quiet Time event), so the moon can appear up to a minute late.
 - The pill is a pre-rendered anti-aliased capsule, tinted per theme.
 - The card is full-bleed, so the Pebble Time 2's own screen corners round it.
 - Steps are read once per minute, and only in steps mode. No health event

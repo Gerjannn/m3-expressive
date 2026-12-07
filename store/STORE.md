@@ -8,7 +8,7 @@ Everything needed for the submission. Upload in the Developer Dashboard
 | App name | M3 Expressive |
 | Type | Watchface (listed under Faces automatically) |
 | Platform | emery (Pebble Time 2) |
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | UUID | 83e2b318-faf6-4f5d-935f-501ac3a38622 |
 | .pbw | `build/m3-expressive.pbw` (690 KB, limit 4.4 MB) |
 
@@ -42,6 +42,8 @@ FEATURES
 • Light and dark mode for every theme
 • Custom theme: pick one seed colour and M3 Expressive derives the card, text and pill tones for you
 • Readable in every theme: all preset colour pairs exceed a 7:1 contrast ratio, and custom colours are checked automatically
+• Turns greyscale when your phone is disconnected, so you see at a glance that notifications won't arrive (can be switched off)
+• Small moon icon in the top left while Quiet Time is on (can be switched off)
 • Adapts to Timeline Quick View: the time moves up so it is never covered
 • Speaks your language: weekday letters and settings follow your watch's language (English, Dutch, German, French, Spanish, Italian, Portuguese, Swedish, Danish, Norwegian, Finnish)
 • Settings apply instantly and are remembered on the watch
@@ -52,6 +54,12 @@ BATTERY FRIENDLY
 • Weather and sun times are pushed by the Pebble app only when they change, so there is no polling
 
 Made for Pebble Time 2. Digits set in Antonio (SIL Open Font License).
+```
+
+## Release notes (1.0.2)
+
+```
+The face turns greyscale while your phone is disconnected, and a small moon appears in the top left during Quiet Time. Both are on by default and can be switched off in the settings.
 ```
 
 ## Release notes (1.0.1)

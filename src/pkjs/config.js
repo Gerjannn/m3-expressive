@@ -132,7 +132,34 @@ var STRINGS = {
     save: 'Tallenna'
   }
 };
+// Status section (1.0.2): [heading, grey label, grey description,
+// Quiet Time label, Quiet Time description]
+var STATUS = {
+  en: ['Status', 'Greyscale when disconnected', 'The face turns grey while your phone is out of reach.',
+    'Quiet Time icon', 'A small moon in the top left while Quiet Time is on.'],
+  nl: ['Status', 'Grijs zonder verbinding', 'De wijzerplaat wordt grijs zolang je telefoon buiten bereik is.',
+    'Icoon bij Stille tijd', 'Een klein maantje linksboven zolang Stille tijd aan staat.'],
+  de: ['Status', 'Grau ohne Verbindung', 'Das Zifferblatt wird grau, solange dein Handy außer Reichweite ist.',
+    'Ruhezeit-Symbol', 'Ein kleiner Mond oben links, solange die Ruhezeit aktiv ist.'],
+  fr: ['État', 'Gris si déconnectée', 'Le cadran passe en gris tant que votre téléphone est hors de portée.',
+    'Icône du mode silencieux', 'Une petite lune en haut à gauche quand le mode silencieux est actif.'],
+  es: ['Estado', 'Gris sin conexión', 'La esfera se vuelve gris mientras el teléfono está fuera de alcance.',
+    'Icono del modo silencio', 'Una pequeña luna arriba a la izquierda mientras el modo silencio está activo.'],
+  it: ['Stato', 'Grigio senza connessione', 'Il quadrante diventa grigio finché il telefono è fuori portata.',
+    'Icona modalità silenziosa', 'Una piccola luna in alto a sinistra quando la modalità silenziosa è attiva.'],
+  pt: ['Estado', 'Cinzento sem ligação', 'O mostrador fica cinzento enquanto o telemóvel estiver fora de alcance.',
+    'Ícone do modo silencioso', 'Uma pequena lua no canto superior esquerdo enquanto o modo silencioso estiver ativo.'],
+  sv: ['Status', 'Grå utan anslutning', 'Urtavlan blir grå när telefonen är utom räckhåll.',
+    'Ikon för tyst läge', 'En liten måne uppe till vänster när tyst läge är på.'],
+  da: ['Status', 'Grå uden forbindelse', 'Urskiven bliver grå, når telefonen er uden for rækkevidde.',
+    'Ikon for stille tid', 'En lille måne øverst til venstre, når stille tid er slået til.'],
+  nb: ['Status', 'Grå uten tilkobling', 'Urskiven blir grå når telefonen er utenfor rekkevidde.',
+    'Ikon for stilletid', 'En liten måne øverst til venstre når stilletid er på.'],
+  fi: ['Tila', 'Harmaa ilman yhteyttä', 'Kellotaulu muuttuu harmaaksi, kun puhelin on kantaman ulkopuolella.',
+    'Hiljaisen ajan kuvake', 'Pieni kuu vasemmassa yläkulmassa, kun hiljainen aika on päällä.']
+};
 STRINGS.nn = STRINGS.no = STRINGS.nb;
+STATUS.nn = STATUS.no = STATUS.nb;
 
 // "nl_NL", "nl-BE", "NL" -> "nl"; unknown languages fall back to English.
 function pick(locale) {
@@ -142,6 +169,7 @@ function pick(locale) {
 
 function build(locale) {
   var t = STRINGS[pick(locale)];
+  var st = STATUS[pick(locale)];
   var n = t.names;
   return [
     { type: 'heading', defaultValue: 'M3 Expressive' },
@@ -197,6 +225,14 @@ function build(locale) {
           ]
         },
         { type: 'text', defaultValue: '<small>' + t.note + '</small>' }
+      ]
+    },
+    {
+      type: 'section',
+      items: [
+        { type: 'heading', defaultValue: st[0] },
+        { type: 'toggle', messageKey: 'GREY_OFFLINE', label: st[1], description: st[2], defaultValue: true },
+        { type: 'toggle', messageKey: 'QUIET_ICON', label: st[3], description: st[4], defaultValue: true }
       ]
     },
     { type: 'submit', defaultValue: t.save }
