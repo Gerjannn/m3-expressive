@@ -544,7 +544,7 @@ static void prv_draw_icon(GContext *ctx, int x, int y) {
 }
 
 // Quiet Time: a small crescent moon in the top left, above the hours.
-#define QUIET_X 22
+#define QUIET_X (EDGE_PAD + 5)  // left edge on the 10 px screen margin
 #define QUIET_Y 9
 static void prv_draw_quiet(GContext *ctx, int dy) {
   GPoint c = GPoint(QUIET_X, QUIET_Y + dy);
